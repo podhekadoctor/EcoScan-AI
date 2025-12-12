@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+</head>
+<body>
+    <div class="dashboard">
+        <div style="display: flex; justify-content: space-between; margin-bottom: 15px;">
+            <a href="{{ url_for('home') }}" style="color: #888; text-decoration: none;">&larr; Website</a>
+            <a href="{{ url_for('logout') }}" style="color: #ff4444; text-decoration: none;">Logout</a>
+        </div>
+        <header><h1>EcoScan AI</h1><p>Analyzer v1.0</p></header>
+
+        <div class="camera-wrapper">
+            <video id="video" autoplay playsinline></video>
+            <div id="scanner-overlay" class="scanner-overlay"></div>
+        </div>
+        <div class="controls"><button id="scan-btn" class="btn-primary">📸 Scan Device</button></div>
+
+        <div class="manual-section">
+            <p class="separator">OR</p>
+            <div class="input-group">
+                <input type="text" id="manual-input" placeholder="Type name...">
+                <button id="manual-btn" class="btn-secondary">🔍 Info</button>
+            </div>
+        </div>
+
+        <div id="results" class="results"><h2 id="object-title">Detected</h2><div id="results-content"></div></div>
+        
+        <div class="map-container">
+            <h3>♻️ Nearest Centers</h3>
+            <div id="map"></div>
+            <p id="map-status">Locating...</p>
+        </div>
+        
+        <div style="margin-top:20px; text-align:center;">
+            <button id="start-quiz-btn" class="btn-secondary" style="width:100%; border-color:#eab308; color:#eab308;">🏆 Quiz</button>
+        </div>
+
+        <div id="quiz-container" class="quiz-overlay">
+            <div class="quiz-card">
+                <div class="quiz-header"><h2 id="quiz-question">Q</h2><span id="quiz-progress">1/10</span></div>
+                <div id="quiz-options" class="options-grid"></div>
+                <p id="quiz-feedback" class="feedback-text"></p>
+                <button id="next-q-btn" class="btn-primary" style="display:none; margin-top:15px;">Next</button>
+                <button id="close-quiz-btn" class="close-icon">×</button>
+            </div>
+        </div>
+    </div>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="{{ url_for('static', filename='script.js') }}"></script>
+</body>
+</html>

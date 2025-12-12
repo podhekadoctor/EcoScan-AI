@@ -1,0 +1,185 @@
+/* ====== DARK NEON COLOR THEME ====== */
+:root {
+  --bg-main: #0D0D0D;       /* Dark background */
+  --bg-card: #1A1A1A;       /* Card background */
+  --text-primary: #E0E0E0;   /* Light text */
+  --cta: #39FF14;            /* Neon Green CTA */
+  --tech-info: #00B3FF;      /* Electric Blue headings/links */
+  --urgent: #FFEA00;         /* Stats highlight */
+}
+
+/* ====== GLOBAL STYLES ====== */
+body {
+  margin: 0; padding: 0;
+  background-color: var(--bg-main); color: var(--text-primary);
+  font-family: 'Segoe UI', Arial, sans-serif; line-height: 1.6;
+}
+
+/* ====== HEADER ====== */
+header {
+  background-color: var(--bg-card); padding: 20px; text-align: center;
+  border-bottom: 2px solid var(--tech-info); position: sticky; top: 0; z-index: 100;
+}
+header h1 {
+  margin: 0; font-size: 32px; color: var(--tech-info);
+  text-shadow: 0 0 8px var(--tech-info);
+}
+nav { margin-top: 15px; }
+nav a {
+  color: var(--text-primary); margin: 0 15px; text-decoration: none;
+  font-weight: bold; transition: 0.3s; font-size: 1.1rem;
+}
+nav a:hover { color: var(--cta); text-shadow: 0 0 6px var(--cta); }
+
+/* ====== HERO SECTION ====== */
+.hero {
+  padding: 100px 20px; text-align: center;
+  background: radial-gradient(circle at center, #1a2e1e 0%, var(--bg-main) 70%);
+}
+.hero h2 {
+  font-size: 48px; color: var(--tech-info); margin-bottom: 20px;
+  text-shadow: 0 0 15px var(--tech-info);
+}
+.hero p { font-size: 20px; max-width: 700px; margin: auto; margin-bottom: 40px; color: #ccc; }
+
+.btn-cta {
+  background-color: var(--cta); color: var(--bg-main); padding: 14px 35px;
+  border-radius: 50px; text-decoration: none; font-weight: bold; font-size: 18px;
+  transition: 0.3s; box-shadow: 0 0 10px var(--cta); display: inline-block;
+}
+.btn-cta:hover {
+  box-shadow: 0 0 25px var(--cta); transform: scale(1.1); color: black;
+}
+
+/* ====== SECTIONS & CARDS ====== */
+.section-title {
+  text-align: center; font-size: 36px; color: var(--tech-info);
+  margin-top: 80px; margin-bottom: 40px; text-shadow: 0 0 10px var(--tech-info);
+}
+
+.features {
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 30px; padding: 0 20px;
+}
+
+.card {
+  background-color: var(--bg-card); padding: 30px; border-radius: 12px;
+  width: 300px; border: 1px solid var(--cta); transition: 0.3s;
+  box-shadow: 0 0 10px rgba(57, 255, 20, 0.1);
+}
+.card:hover {
+  box-shadow: 0 0 20px var(--cta); transform: translateY(-10px); border-color: var(--tech-info);
+}
+.card h3 { color: var(--tech-info); margin-bottom: 15px; text-shadow: 0 0 5px var(--tech-info); }
+.card p { color: #ddd; font-size: 0.95rem; }
+
+/* ====== STAT BOX ====== */
+.stat-box {
+  background-color: var(--urgent); color: black;
+  padding: 30px; margin: 80px auto; text-align: center;
+  max-width: 600px; font-weight: bold; font-size: 24px;
+  border-radius: 12px; box-shadow: 0 0 30px var(--urgent);
+  transform: rotate(-1deg);
+}
+
+/* ====== FEATURE ROWS (Scanner & Search) ====== */
+.feature-row {
+  display: flex; align-items: center; justify-content: center; gap: 50px;
+  max-width: 1000px; margin: 50px auto; padding: 20px;
+}
+.feature-row.reverse { flex-direction: row-reverse; }
+
+.feature-text { flex: 1; text-align: left; }
+.feature-text h3 { font-size: 28px; color: var(--cta); text-shadow: 0 0 8px var(--cta); margin-bottom: 15px; }
+.feature-text p { font-size: 1.1rem; color: #ccc; }
+
+.feature-img-box img {
+  width: 100%; max-width: 400px; border-radius: 12px;
+  border: 2px solid var(--tech-info);
+  box-shadow: 0 0 20px var(--tech-info);
+  transition: transform 0.3s;
+}
+.feature-img-box img:hover { transform: scale(1.02); }
+
+/* ====== FOOTER ====== */
+footer {
+  background-color: var(--bg-card); color: #777; text-align: center;
+  padding: 40px; margin-top: 80px; border-top: 1px solid #333;
+}
+
+/* ====== RESPONSIVE ====== */
+@media (max-width: 800px) {
+  .feature-row { flex-direction: column; text-align: center; }
+  .feature-row.reverse { flex-direction: column; }
+  .feature-text { text-align: center; }
+  .hero h2 { font-size: 36px; }
+}
+/* ====== FAQ SECTION ====== */
+.faq-container {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.faq-item {
+    margin-bottom: 15px;
+    background: var(--bg-card);
+    border: 1px solid #333;
+    border-radius: 8px;
+    overflow: hidden;
+    transition: 0.3s;
+}
+
+.faq-item:hover {
+    border-color: var(--cta);
+    box-shadow: 0 0 10px rgba(57, 255, 20, 0.1);
+}
+
+.faq-item.active {
+    border-color: var(--tech-info);
+    box-shadow: 0 0 15px rgba(0, 179, 255, 0.2);
+}
+
+.faq-question {
+    width: 100%;
+    background: none;
+    border: none;
+    padding: 20px;
+    text-align: left;
+    color: var(--text-primary);
+    font-size: 1.1rem;
+    font-weight: 600;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.faq-question .icon {
+    font-size: 1.5rem;
+    color: var(--cta);
+    transition: 0.3s;
+}
+
+.faq-item.active .faq-question .icon {
+    transform: rotate(45deg);
+    color: var(--tech-info);
+}
+
+.faq-answer {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease-out;
+    background: rgba(255, 255, 255, 0.02);
+}
+
+.faq-item.active .faq-answer {
+    max-height: 200px; /* Adjust if answer is very long */
+    border-top: 1px solid #333;
+}
+
+.faq-answer p {
+    padding: 20px;
+    margin: 0;
+    color: #ccc;
+    font-size: 0.95rem;
+    line-height: 1.6;
+}

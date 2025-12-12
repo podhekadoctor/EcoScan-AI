@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoScan AI</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='landing.css') }}">
+</head>
+<body>
+    <header>
+        <h1>EcoScan AI</h1>
+        <nav>
+            <a href="#hero">Home</a>
+            <a href="#about">About</a>
+            <a href="#features">Tools</a>
+            {% if user.is_authenticated %}
+                <a href="{{ url_for('dashboard') }}" style="color: var(--cta);">DASHBOARD </a>
+                <a href="{{ url_for('logout') }}" style="color: #ff4444; font-size:0.9rem;">Logout</a>
+            {% else %}
+                <a href="{{ url_for('login') }}" style="color: var(--cta);">LOGIN</a>
+            {% endif %}
+        </nav>
+    </header>
+
+    <section id="hero" class="hero">
+        <div class="hero-content">
+            <h1>The E-Waste Awareness Hub</h1>
+            <p>
+                Every year, millions of electronic devices such as smartphones, laptops, chargers, and batteries are thrown away without a second thought. 
+                What many people don’t realize is that these everyday gadgets contain precious metals like gold and copper, along with harmful substances like lead, mercury, and cadmium. 
+                The E-Waste Awareness Hub is designed to help you understand what’s inside your electronics, how they impact the environment, and the safe ways to dispose of them. 
+                Our goal is simple — to educate, empower, and encourage responsible e-waste management for a cleaner, healthier planet.
+            </p>
+            <a href="{{ url_for('dashboard') }}" class="btn-cta">Start Scanning Now</a>
+        </div>
+    </section>
+
+    <section id="about" class="section">
+        <h2 class="section-title">What is E-Waste?</h2>
+        <div style="max-width: 900px; margin: 0 auto; padding: 0 20px; text-align: center; color: #ccc; font-size: 1.1rem; line-height: 1.8;">
+            <p>
+                Electronic waste, or e-waste, refers to discarded electronic devices that are no longer useful — whether they are broken, outdated, or simply replaced by newer models. 
+                This includes everything from smartphones and headphones to refrigerators and televisions. The rapid pace of technological advancement has shortened the lifespan of gadgets, leading to a massive increase in e-waste generation globally. 
+                Today, the world produces over <strong>50 million metric tons</strong> of e-waste annually, and shockingly, only about <strong>20%</strong> of it is properly recycled. The remaining waste ends up in landfills, causing long-term environmental damage.
+            </p>
+        </div>
+    </section>
+
+    <section id="dangers" class="section">
+        <h2 class="section-title">Why E-Waste is Dangerous</h2>
+        <div class="container">
+            <div class="features">
+                <div class="card" style="width: 100%; max-width: 450px;">
+                    <h3>Toxic Components and Their Impact</h3>
+                    <p>
+                        Electronic devices contain dangerous chemicals that can be harmful when improperly disposed of. Lead from circuit boards can damage the nervous system, mercury can contaminate water bodies, and cadmium — commonly found in batteries — can pollute soil for decades. When e-waste is burned or dumped, these toxic substances are released into the air, soil, and water, putting both nature and human life at risk. In many developing countries, informal workers, including children, are exposed to these hazardous materials daily while dismantling electronics for scrap value.
+                    </p>
+                </div>
+
+                <div class="card" style="width: 100%; max-width: 450px;">
+                    <h3>Environmental Consequences</h3>
+                    <p>
+                        Improper e-waste disposal contributes to serious environmental problems. Toxic metals seep into the soil and groundwater, affecting crops and drinking water. When e-waste is burned, harmful gases are released into the atmosphere, contributing to air pollution and climate change. The plastic components in devices take hundreds of years to decompose. By recycling electronics responsibly, we can significantly reduce pollution and protect our natural ecosystems.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <div class="stat-box">Did you know? Phones contain Gold, Lithium, and Rare Earths!</div>
+
+    <h2 class="section-title" id="features">Our Intelligent Tools</h2>
+    
+    <div class="feature-row">
+        <div class="feature-text">
+            <h3>Smart Scanner</h3>
+            <p>Upload a photo. Our AI identifies materials and value.</p>
+            <br><a href="{{ url_for('dashboard') }}" class="btn-cta">Try Camera</a>
+        </div>
+        <div class="feature-img-box"><img src="{{ url_for('static', filename='images/scanner_demo.jpg') }}"></div>
+    </div>
+
+    <div class="feature-row reverse">
+        <div class="feature-text">
+            <h3>Search Tool</h3>
+            <p>Search "Laptop" or "Cable" to see what's inside.</p>
+            <br><a href="{{ url_for('dashboard') }}" class="btn-cta">Search Database</a>
+        </div>
+        <div class="feature-img-box"><img src="{{ url_for('static', filename='images/search_demo.png') }}"></div>
+    </div>
+
+    <section id="quiz" class="section">
+        <h2 class="section-title">The Urban Miner Quiz</h2>
+        <div class="features">
+            <div class="card" style="width: 100%; max-width: 800px; border-color: var(--urgent);">
+                <h3 style="color: var(--urgent);">Gamified Learning</h3>
+                <div style="color: #ccc; font-size: 1.1rem; line-height: 1.8;">
+                    <p>
+                        Learning about e-waste doesn’t have to be boring. Our Urban Miner Quiz challenges you with fun and engaging questions related to e-waste symbols, recycling processes, toxic materials, and the value hidden inside electronic scraps.
+                    </p>
+                    <br>
+                    <p>
+                        The quiz contains more than 10 questions and provides instant feedback on your score. Your progress is saved, and you earn badges and points as you improve. The quiz helps users reinforce their knowledge while making the learning experience interactive and enjoyable.
+                    </p>
+                </div>
+                <br>
+                <a href="{{ url_for('dashboard') }}" class="btn-cta" style="background-color: var(--urgent); color: black;">Play Quiz 🏆</a>
+            </div>
+        </div>
+    </section>
+    </div>
+    <section id="faq" class="section dark">
+        <div class="container">
+            <h2 class="section-title">Frequently Asked Questions</h2>
+            
+            <div class="faq-container">
+                <div class="faq-item">
+                    <button class="faq-question">
+                        <span>1. Why is e-waste management a mindful step?</span>
+                        <span class="icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>It acts as a shield for our environment. Proper management prevents toxic chemicals like lead and mercury from leaking into the soil and water. Furthermore, it recovers precious resources (gold, copper) that can be reused, reducing the need for destructive mining.</p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <button class="faq-question">
+                        <span>2. Can a plastic can be considered E-Waste?</span>
+                        <span class="icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>No, a standalone plastic bottle or can is <strong>not</strong> e-waste; it is plastic waste. However, the plastic casing of a laptop, phone, or printer <strong>is</strong> considered part of e-waste because it is attached to electronic circuitry and must be recycled using specialized e-waste processors.</p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <button class="faq-question">
+                        <span>3. What kind of products come under E-Waste?</span>
+                        <span class="icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>Almost anything with a plug, cord, or battery! This includes smartphones, laptops, cables, chargers, batteries, refrigerators, washing machines, televisions, LED bulbs, and even smart toys.</p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <button class="faq-question">
+                        <span>4. To what extent (%) can a customer get profit?</span>
+                        <span class="icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>It depends on the condition. For working devices sold for refurbishment, you can recover <strong>15-30%</strong> of the current market value. For dead scrap items, the monetary profit is nominal (based on weight), but the environmental profit is 100%.</p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <button class="faq-question">
+                        <span>5. What happens to my data in dead devices?</span>
+                        <span class="icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>Professional e-waste recyclers use mechanical shredding and magnetic degaussing. This physically destroys the memory chips and hard drives, ensuring that your data is 100% irretrievable, even if the device couldn't be switched on to wipe it manually.</p>
+                    </div>
+                </div>
+
+                <div class="faq-item">
+                    <button class="faq-question">
+                        <span>6. Can we get a carbon footprint report?</span>
+                        <span class="icon">+</span>
+                    </button>
+                    <div class="faq-answer">
+                        <p>Yes! Many certified recyclers provide a "Sustainability Certificate" or Green Report after processing your bulk waste. This report details exactly how much CO2 emission was saved and how many metals were recovered from your specific batch.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        const faqItems = document.querySelectorAll('.faq-item');
+
+        faqItems.forEach(item => {
+            const question = item.querySelector('.faq-question');
+            question.addEventListener('click', () => {
+                // Close other open items
+                faqItems.forEach(otherItem => {
+                    if (otherItem !== item) {
+                        otherItem.classList.remove('active');
+                    }
+                });
+                // Toggle current item
+                item.classList.toggle('active');
+            });
+        });
+    </script>
+<section id="contact" class="section">
+        <div class="container" style="text-align: center;">
+            <h2 class="section-title">Get in Touch</h2>
+            <div class="contact-box">
+                <p style="color: #ccc; margin-bottom: 20px;">
+                    Have questions about e-waste? Want to collaborate? Reach out to us!
+                </p>
+                
+                <div class="contact-details">
+                    <div class="contact-item">
+                        <span class="icon">📞</span>
+                        <span class="info">98766XXX3</span>
+                    </div>
+                    <div class="contact-item">
+                        <span class="icon">📧</span>
+                        <span class="info">abc@gmail.com</span>
+                    </div>
+                </div>
+
+                <div style="margin-top: 30px;">
+                    <a href="mailto:abc@gmail.com" class="btn-cta" style="background: var(--tech-info); color: #000;">Send Email</a>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <footer>
+        <p>&copy; 2025 EcoScan AI. Built for a Greener Future.</p>
+    </footer>
+
+</body>
+</html>
+
+    <footer>© 2025 EcoScan AI</footer>
+</body>
+</html>
