@@ -3,55 +3,506 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Dashboard</title>
+    <title>EcoScan Dashboard</title>
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.7.1/dist/leaflet.css" />
+    <style>
+        /* DASHBOARD LAYOUT */
+        body { display: flex; height: 100vh; overflow: hidden; margin: 0; background: #000; color: white; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        
+        /* SIDEBAR */
+        .sidebar {
+            width: 250px;
+            background: #111;
+            border-right: 1px solid #333;
+            display: flex;
+            flex-direction: column;
+            padding: 20px;
+        }
+        .logo { font-size: 1.5rem; font-weight: bold; color: #2ecc71; margin-bottom: 40px; text-decoration: none; }
+        
+        .nav-btn {
+            background: transparent;
+            border: none;
+            color: #888;
+            text-align: left;
+            padding: 15px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: 0.3s;
+        }
+        .nav-btn:hover, .nav-btn.active { background: #222; color: white; }
+        .nav-btn.active { color: #2ecc71; border-left: 3px solid #2ecc71; }
+        
+        /* MAIN CONTENT AREA */
+        .main-content { flex: 1; padding: 30px; overflow-y: auto; position: relative; }
+        
+        /* SECTIONS (Hidden by default) */
+        .view-section { display: none; animation: fadeIn 0.3s ease; }
+        .view-section.active { display: block; }
+        
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Specific Styles */
+        #map { height: 70vh; width: 100%; border-radius: 12px; }
+        .camera-wrapper video { width: 100%; max-height: 60vh; border-radius: 12px; border: 1px solid #333; }
+        
+        /* MODAL (Quiz) */
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.9); }
+        .modal-content { background-color: #1a1a1a; margin: 5% auto; padding: 20px; border: 1px solid #444; width: 90%; max-width: 500px; border-radius: 10px; text-align: center; position: relative; }
+        
+        /* Mobile Adjustments */
+        @media(max-width: 768px) {
+            body { flex-direction: column; }
+            .sidebar { width: 100%; height: auto; flex-direction: row; flex-wrap: wrap; justify-content: space-around; padding: 10px 0; border-bottom: 1px solid #333; border-right: none; }
+            .logo { display: none; } 
+            .nav-btn { padding: 8px; font-size: 0.9rem; margin: 0; }
+        }
+    </style>
 </head>
 <body>
-    <div class="dashboard">
-        <div style="display: flex; justify-content: space-between; margin-bottom: 15px;">
-            <a href="{{ url_for('home') }}" style="color: #888; text-decoration: none;">&larr; Website</a>
-            <a href="{{ url_for('logout') }}" style="color: #ff4444; text-decoration: none;">Logout</a>
-        </div>
-        <header><h1>EcoScan AI</h1><p>Analyzer v1.0</p></header>
 
-        <div class="camera-wrapper">
-            <video id="video" autoplay playsinline></video>
-            <div id="scanner-overlay" class="scanner-overlay"></div>
-        </div>
-        <div class="controls"><button id="scan-btn" class="btn-primary">📸 Scan Device</button></div>
+    <nav class="sidebar">
+        <a href="{{ url_for('home') }}" class="logo">EcoScan AI</a>
+        
+        <button class="nav-btn active" onclick="switchTab('scanner')">
+            <span>📸</span> Scanner
+        </button>
+        <button class="nav-btn" onclick="switchTab('map')">
+            <span>🗺️</span> Find Centers
+        </button>
+        <button class="nav-btn" onclick="switchTab('quiz')">
+            <span>🏆</span> Stats & Quiz
+        </button>
+        <button class="nav-btn" onclick="switchTab('game')">
+            <span>🕹️</span> Eco-Catcher
+        </button>
 
-        <div class="manual-section">
-            <p class="separator">OR</p>
-            <div class="input-group">
-                <input type="text" id="manual-input" placeholder="Type name...">
-                <button id="manual-btn" class="btn-secondary">🔍 Info</button>
+        <div style="margin-top: auto;">
+            <a href="{{ url_for('logout') }}" class="nav-btn" style="color: #e74c3c; text-decoration: none;">
+                <span>🚪</span> Logout
+            </a>
+        </div>
+    </nav>
+
+    <main class="main-content">
+
+        <div id="view-scanner" class="view-section active">
+            <h2 style="margin-top:0;">Smart Scanner</h2>
+            <div class="camera-wrapper">
+                <video id="video" autoplay playsinline></video>
+            </div>
+            
+            <div style="display: flex; gap: 10px; margin-top: 20px; justify-content: center;">
+                <button id="scan-btn" class="btn-primary" style="padding: 12px 25px; background: #2ecc71; border: none; color: black; font-weight: bold; border-radius: 6px; cursor: pointer;">SCAN DEVICE</button>
+            </div>
+
+            <div style="margin-top: 20px; text-align: center;">
+                <p style="color:#888;">OR</p>
+                <div style="display: flex; justify-content: center; gap: 10px;">
+                    <input type="text" id="manual-input" placeholder="Type item name (e.g. Laptop)" style="padding: 10px; border-radius: 6px; border: 1px solid #444; background: #222; color: white;">
+                    <button id="manual-btn" style="padding: 10px; background: #333; color: white; border: 1px solid #555; border-radius: 6px;">🔍</button>
+                </div>
+            </div>
+
+            <div id="results" style="display: none; margin-top: 20px; background: #1a1a1a; padding: 20px; border-radius: 12px; border: 1px solid #333;">
+                <div id="results-content"></div>
             </div>
         </div>
 
-        <div id="results" class="results"><h2 id="object-title">Detected</h2><div id="results-content"></div></div>
-        
-        <div class="map-container">
-            <h3>♻️ Nearest Centers</h3>
+        <div id="view-map" class="view-section">
+            <h2 style="margin-top:0;">Nearby Recycling Centers</h2>
+            <p id="map-status" style="color:#aaa;">Locating...</p>
             <div id="map"></div>
-            <p id="map-status">Locating...</p>
-        </div>
-        
-        <div style="margin-top:20px; text-align:center;">
-            <button id="start-quiz-btn" class="btn-secondary" style="width:100%; border-color:#eab308; color:#eab308;">🏆 Quiz</button>
         </div>
 
-        <div id="quiz-container" class="quiz-overlay">
-            <div class="quiz-card">
-                <div class="quiz-header"><h2 id="quiz-question">Q</h2><span id="quiz-progress">1/10</span></div>
-                <div id="quiz-options" class="options-grid"></div>
-                <p id="quiz-feedback" class="feedback-text"></p>
-                <button id="next-q-btn" class="btn-primary" style="display:none; margin-top:15px;">Next</button>
-                <button id="close-quiz-btn" class="close-icon">×</button>
+        <div id="view-quiz" class="view-section">
+            <h2 style="margin-top:0;">Global Impact & Quiz</h2>
+            
+            <div style="background: rgba(0, 179, 255, 0.1); padding: 30px; border-radius: 12px; border: 1px solid #3498db; text-align: center; margin-bottom: 30px;">
+                <h3 style="color: #3498db;">🌍 Global Awareness Level</h3>
+                <div style="font-size: 3rem; font-weight: bold; color: white;">{{ avg_score }}%</div>
+                <div style="color: #aaa;">Average Community Score</div>
+                
+                <div style="margin-top: 20px; display: flex; justify-content: center; gap: 40px;">
+                    <div>
+                        <strong style="font-size: 1.2rem; display:block;">{{ total_takers }}</strong>
+                        <span style="font-size: 0.8rem; color: #888;">Participants</span>
+                    </div>
+                    <div>
+                        <strong style="font-size: 1.2rem; display:block;">{{ user.username }}</strong>
+                        <span style="font-size: 0.8rem; color: #888;">Logged In</span>
+                    </div>
+                </div>
             </div>
+
+            <button id="start-quiz-btn" style="width: 100%; padding: 20px; background: #eab308; color: black; border: none; font-size: 1.2rem; font-weight: bold; border-radius: 12px; cursor: pointer;">
+                🏆 Start Urban Miner Quiz
+            </button>
+        </div>
+
+        <div id="view-game" class="view-section">
+            <div style="text-align:center; margin-bottom:10px;">
+                <h2 style="margin:0; color:#e91e63;">Eco-Catcher Arcade</h2>
+                <p style="color:#aaa; font-size:0.9rem;">Catch E-Waste (📱), Avoid Organic Trash (🍌)!</p>
+            </div>
+
+            <div style="position: relative; width: 100%; max-width: 400px; height: 500px; margin: 0 auto; background: #222; border: 2px solid #444; border-radius: 12px; overflow: hidden;">
+                <canvas id="gameCanvas" width="400" height="500"></canvas>
+                
+                <div id="game-overlay" style="position:absolute; top:0; left:0; width:100%; height:100%; background:rgba(0,0,0,0.8); display:flex; flex-direction:column; align-items:center; justify-content:center; color:white; z-index: 10;">
+                    <h1 style="font-size:3rem; margin:0;">🚀</h1>
+                    <h2>Ready to Recycle?</h2>
+                    <p>Use Left/Right Arrows or Touch</p>
+                    <button onclick="startGame()" style="padding:15px 30px; background:#e91e63; border:none; color:white; font-weight:bold; font-size:1.2rem; border-radius:30px; cursor:pointer; margin-top:20px;">START GAME</button>
+                </div>
+                
+                <div style="position:absolute; top:10px; left:10px; color:white; font-weight:bold; font-family:monospace; font-size:1.2rem; z-index: 5;">
+                    Score: <span id="game-score">0</span>
+                </div>
+                <div style="position:absolute; top:10px; right:10px; color:white; font-weight:bold; font-family:monospace; font-size:1.2rem; z-index: 5;">
+                    Lives: <span id="game-lives">❤️❤️❤️</span>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <div id="quiz-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" style="float:right; font-size:24px; cursor:pointer; color: #aaa;">×</span>
+            <h2>Urban Miner Quiz</h2>
+            <div id="quiz-container"></div>
         </div>
     </div>
-    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-    <script src="{{ url_for('static', filename='script.js') }}"></script>
+
+    <script src="https://unpkg.com/leaflet@1.7.1/dist/leaflet.js"></script>
+    
+    <script>
+        // --- 1. ROBUST TAB SWITCHING ---
+        function switchTab(tabName) {
+            // Hide all views
+            document.querySelectorAll('.view-section').forEach(el => el.classList.remove('active'));
+            // Reset buttons
+            document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+
+            // Show target view
+            const target = document.getElementById('view-' + tabName);
+            if(target) target.classList.add('active');
+            
+            // Highlight active button
+            const btns = document.querySelectorAll('.nav-btn');
+            // Assuming order: 0=Scanner, 1=Map, 2=Quiz, 3=Game
+            if(tabName === 'scanner') btns[0].classList.add('active');
+            if(tabName === 'map') {
+                btns[1].classList.add('active');
+                setTimeout(() => { if(map) map.invalidateSize(); }, 300);
+            }
+            if(tabName === 'quiz') btns[2].classList.add('active');
+            if(tabName === 'game') btns[3].classList.add('active');
+        }
+
+        // Handle URL params
+        const urlParams = new URLSearchParams(window.location.search);
+        const view = urlParams.get('view');
+        if(view) switchTab(view);
+
+        // --- 2. CAMERA & SCANNER ---
+        const video = document.getElementById('video');
+        const canvasEl = document.createElement('canvas'); // Renamed to avoid conflict with game canvas
+        const scanBtn = document.getElementById('scan-btn');
+        
+        async function initCamera() {
+            try {
+                const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'environment' } });
+                video.srcObject = stream;
+            } catch (e) { console.log("Camera Error", e); }
+        }
+        initCamera();
+
+        if(scanBtn) {
+            scanBtn.addEventListener('click', async () => {
+                canvasEl.width = video.videoWidth; canvasEl.height = video.videoHeight;
+                canvasEl.getContext('2d').drawImage(video, 0, 0);
+                const img = canvasEl.toDataURL('image/jpeg');
+                
+                scanBtn.innerText = "Analyzing...";
+                try {
+                    const res = await fetch('/scan', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ image: img }) });
+                    const data = await res.json();
+                    displayResults(data);
+                } catch(e) { alert("Scan failed."); }
+                scanBtn.innerText = "SCAN DEVICE";
+            });
+        }
+
+        const manualBtn = document.getElementById('manual-btn');
+        if(manualBtn) {
+            manualBtn.addEventListener('click', async () => {
+                const query = document.getElementById('manual-input').value;
+                const res = await fetch('/manual', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify({ query: query }) });
+                const data = await res.json();
+                displayResults(data);
+            });
+        }
+
+        function displayResults(data) {
+            const rDiv = document.getElementById('results');
+            const rContent = document.getElementById('results-content');
+            rDiv.style.display = 'block';
+            
+            let color = data.color === 'success' ? '#2ecc71' : (data.color === 'warning' ? '#f1c40f' : '#e74c3c');
+
+            rContent.innerHTML = `
+                <h2 style="color: ${color}; margin-top:0;">${data.object} (${data.condition})</h2>
+                <div style="background:rgba(46, 204, 113, 0.1); border:1px solid #2ecc71; padding:10px; border-radius:8px; margin-bottom:15px; text-align:center;">
+                     🌱 <strong>${data.co2} CO₂ Saved</strong>
+                </div>
+                <p><strong>Contains:</strong> ${data.materials}</p>
+                <p><strong>Value:</strong> <span style="color:#f1c40f; font-size:1.2rem;">${data.value}</span></p>
+                <p style="color:#e74c3c; font-size:0.9rem;">⚠️ ${data.hazards}</p>
+            `;
+        }
+
+        // --- 3. MAP LOGIC ---
+        const map = L.map('map').setView([20.5937, 78.9629], 5);
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png').addTo(map);
+
+        if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(p => {
+                const lat = p.coords.latitude; const lon = p.coords.longitude;
+                map.setView([lat, lon], 13);
+                L.marker([lat, lon]).addTo(map).bindPopup("You").openPopup();
+                
+                const query = `[out:json];(node["amenity"="recycling"](around:5000,${lat},${lon}););out;`;
+                fetch(`https://overpass-api.de/api/interpreter?data=${encodeURIComponent(query)}`)
+                    .then(r => r.json())
+                    .then(data => {
+                        const status = document.getElementById('map-status');
+                        if(status) status.innerText = `Found ${data.elements.length} centers nearby.`;
+                        data.elements.forEach(el => {
+                            L.marker([el.lat, el.lon]).addTo(map)
+                                .bindPopup(`<b>Recycling Center</b><br><a href="https://www.google.com/maps/dir/?api=1&destination=${el.lat},${el.lon}" target="_blank" style="color:blue;">Get Directions</a>`);
+                        });
+                    });
+            });
+        }
+
+        // --- 4. ADVANCED QUIZ LOGIC (Fixed) ---
+        const modal = document.getElementById("quiz-modal");
+        const startQuizBtn = document.getElementById("start-quiz-btn");
+        const closeBtn = document.querySelector(".close-btn");
+        const quizContainer = document.getElementById("quiz-container");
+        
+        const allQuestions = [
+            { q: "Where is the most Gold found in a smartphone?", a: ["Battery", "Screen", "Logic Board", "Camera"], correct: 2 },
+            { q: "What is the global recycling rate for e-waste?", a: ["Less than 20%", "About 50%", "Over 80%", "Unknown"], correct: 0 },
+            { q: "Which toxic heavy metal is found in old CRT monitors?", a: ["Lead", "Iron", "Calcium", "Zinc"], correct: 0 },
+            { q: "What should you do with a swollen lithium battery?", a: ["Trash it", "Puncture it", "Tape contacts & Recycle", "Burn it"], correct: 2 },
+            { q: "Which component is most valuable in cables?", a: ["Plastic", "Copper", "Fiber", "Aluminum"], correct: 1 },
+            { q: "What does 'RoHS' stand for?", a: ["Recycle of Heavy Stuff", "Restriction of Hazardous Substances", "Return of Hardware Standards", "None"], correct: 1 },
+            { q: "How many years does plastic casing take to decompose?", a: ["10 years", "50 years", "100 years", "400+ years"], correct: 3 },
+            { q: "Which country generates the most e-waste per person?", a: ["India", "Norway", "China", "Brazil"], correct: 1 },
+            { q: "What data security risk exists in discarded hard drives?", a: ["None", "Identity Theft", "Virus", "Rust"], correct: 1 },
+            { q: "Which precious metal is NOT usually found in e-waste?", a: ["Silver", "Platinum", "Palladium", "Uranium"], correct: 3 },
+            { q: "Why shouldn't you burn e-waste?", a: ["It smells bad", "It releases toxic dioxins", "It is illegal", "All of the above"], correct: 3 },
+            { q: "What is 'Urban Mining'?", a: ["Mining in cities", "Recovering metals from e-waste", "Digging for subway", "None"], correct: 1 },
+            { q: "Which part of a computer contains mercury?", a: ["Keyboard", "Mouse", "Old LCD/Backlights", "Fan"], correct: 2 },
+            { q: "Can glass from screens be recycled?", a: ["Yes", "No", "Only if crushed", "Sometimes"], correct: 0 },
+            { q: "What is the main plastic used in electronics?", a: ["PET", "ABS / Polycarbonate", "PVC", "Nylon"], correct: 1 },
+            { q: "E-waste is the ____ growing waste stream in the world.", a: ["Slowest", "Fastest", "Steadiest", "Least"], correct: 1 },
+            { q: "Which is a 'Rare Earth' element used in phones?", a: ["Neodymium", "Carbon", "Oxygen", "Steel"], correct: 0 },
+            { q: "Who handles most of the world's e-waste informally?", a: ["Robots", "Developing Nations", "Factories", "Aliens"], correct: 1 },
+            { q: "Does deleting files wipe a hard drive completely?", a: ["Yes", "No, data remains", "Depends on OS", "Maybe"], correct: 1 },
+            { q: "What is the best way to destroy data?", a: ["Hammer", "Water", "Shredding/Degaussing", "Fire"], correct: 2 }
+        ];
+
+        let currentQuestions = [];
+        let qIdx = 0; 
+        let score = 0;
+
+        if(startQuizBtn) {
+            startQuizBtn.onclick = () => { 
+                modal.style.display = "block"; 
+                modal.style.zIndex = "10001";
+                qIdx = 0; 
+                score = 0;
+                currentQuestions = allQuestions.sort(() => 0.5 - Math.random()).slice(0, 10);
+                loadQ(); 
+            }
+        }
+        
+        if(closeBtn) closeBtn.onclick = () => { modal.style.display = "none"; }
+
+        quizContainer.addEventListener('click', function(e) {
+            if(e.target && e.target.classList.contains('quiz-option-btn')) {
+                const choice = parseInt(e.target.getAttribute('data-index'));
+                checkAnswer(choice);
+            }
+        });
+
+        function loadQ() {
+            if(qIdx >= currentQuestions.length) {
+                showAnalysis();
+                return;
+            }
+            let q = currentQuestions[qIdx];
+            let html = `<h3 style="color:#2ecc71;">Question ${qIdx + 1}/10</h3><p style="font-size:1.1rem; margin-bottom:20px;">${q.q}</p>`;
+            
+            q.a.forEach((opt, i) => {
+                html += `<button class="quiz-option-btn" data-index="${i}" 
+                style="margin:5px; padding:12px; width:100%; background:#333; color:white; border:1px solid #555; border-radius:6px; cursor:pointer; transition:0.2s;">
+                ${opt}</button>`;
+            });
+            quizContainer.innerHTML = html;
+        }
+
+        function checkAnswer(userChoice) { 
+            if(userChoice === currentQuestions[qIdx].correct) score++; 
+            qIdx++; 
+            loadQ(); 
+        }
+
+        function showAnalysis() {
+            let percentage = (score / 10) * 100;
+            let rank = percentage >= 90 ? "♻️ Eco-Warrior" : (percentage >= 70 ? "🥈 Senior Recycler" : (percentage >= 40 ? "🥉 Apprentice" : "⚠️ Novice"));
+            let color = percentage >= 70 ? "#2ecc71" : "#e74c3c";
+
+            quizContainer.innerHTML = `
+                <h2 style="color:${color}; font-size: 2rem;">${rank}</h2>
+                <h1>Score: ${score} / 10</h1>
+                <p style="font-size:1.2rem; color:#ccc;">Excellent work recycling knowledge!</p>
+                <button onclick="location.reload()" style="margin-top:20px; padding:12px 24px; background:${color}; border:none; color:black; font-weight:bold; border-radius:6px; cursor:pointer;">Close & Save</button>
+            `;
+            
+            fetch('/record_score', { 
+                method:'POST', 
+                headers:{'Content-Type':'application/json'}, 
+                body:JSON.stringify({score: score * 10}) 
+            });
+        }
+
+        // --- 5. ECO-CATCHER GAME LOGIC ---
+        const gameCanvas = document.getElementById('gameCanvas');
+        const ctx = gameCanvas.getContext('2d');
+        const overlay = document.getElementById('game-overlay');
+        
+        let gameRunning = false;
+        let gameScore = 0;
+        let lives = 3;
+        let items = [];
+        let spawnRate = 60; 
+        let frameCount = 0;
+        let speed = 2;
+
+        // UPDATED SPEED: 45 pixels per keypress (Very Fast)
+        const player = { x: 175, y: 440, w: 50, h: 50, speed: 45 };
+        const goodItems = ['📱', '💻', '🔋', '🔌', '⌚'];
+        const badItems = ['🍌', '🍎', '🥤', '🦴', '📄'];
+
+        function startGame() {
+            gameRunning = true;
+            gameScore = 0;
+            lives = 3;
+            items = [];
+            speed = 2;
+            overlay.style.display = 'none';
+            updateUI();
+            gameLoop();
+        }
+
+        function spawnItem() {
+            const isGood = Math.random() > 0.3; 
+            const emoji = isGood ? goodItems[Math.floor(Math.random() * goodItems.length)] : badItems[Math.floor(Math.random() * badItems.length)];
+            items.push({
+                x: Math.random() * (gameCanvas.width - 30),
+                y: -30,
+                emoji: emoji,
+                type: isGood ? 'good' : 'bad',
+                speed: Math.random() * speed + 1
+            });
+        }
+
+        function updateGame() {
+            frameCount++;
+            if (frameCount % spawnRate === 0) spawnItem();
+            if (gameScore > 0 && gameScore % 50 === 0) speed += 0.005;
+
+            items.forEach((item, index) => {
+                item.y += item.speed;
+                // Collision
+                if (item.y + 30 > player.y && item.x < player.x + player.w && item.x + 30 > player.x) {
+                    if (item.type === 'good') { gameScore += 10; } 
+                    else { lives--; }
+                    items.splice(index, 1);
+                    updateUI();
+                }
+                // Missed
+                else if (item.y > gameCanvas.height) {
+                    if (item.type === 'good') lives--;
+                    items.splice(index, 1);
+                    updateUI();
+                }
+            });
+
+            if (lives <= 0) gameOver();
+        }
+
+        function draw() {
+            ctx.clearRect(0, 0, gameCanvas.width, gameCanvas.height);
+            ctx.font = '40px Arial';
+            ctx.fillText('🗑️', player.x, player.y + 40);
+            ctx.font = '30px Arial';
+            items.forEach(item => { ctx.fillText(item.emoji, item.x, item.y + 30); });
+        }
+
+        function gameLoop() {
+            if (!gameRunning) return;
+            updateGame();
+            draw();
+            requestAnimationFrame(gameLoop);
+        }
+
+        function gameOver() {
+            gameRunning = false;
+            overlay.style.display = 'flex';
+            overlay.innerHTML = `
+                <h1 style="font-size:3rem; margin:0;">💀</h1>
+                <h2>GAME OVER</h2>
+                <p>Score: ${gameScore}</p>
+                <button onclick="startGame()" style="padding:15px 30px; background:#e91e63; border:none; color:white; font-weight:bold; font-size:1.2rem; border-radius:30px; cursor:pointer; margin-top:20px;">TRY AGAIN</button>
+            `;
+        }
+
+        function updateUI() {
+            document.getElementById('game-score').innerText = gameScore;
+            let hearts = "";
+            for(let i=0; i<lives; i++) hearts += "❤️";
+            document.getElementById('game-lives').innerText = hearts;
+        }
+
+        // Controls
+        window.addEventListener('keydown', (e) => {
+            if (!gameRunning) return;
+            if (e.key === 'ArrowLeft' && player.x > 0) player.x -= player.speed;
+            if (e.key === 'ArrowRight' && player.x < gameCanvas.width - 50) player.x += player.speed;
+        });
+
+        gameCanvas.addEventListener('touchmove', (e) => {
+            if (!gameRunning) return;
+            e.preventDefault();
+            const touchX = e.touches[0].clientX;
+            const rect = gameCanvas.getBoundingClientRect();
+            const relativeX = touchX - rect.left;
+            if (relativeX > 0 && relativeX < gameCanvas.width) {
+                player.x = relativeX - (player.w / 2);
+            }
+        }, { passive: false });
+    </script>
 </body>
 </html>
